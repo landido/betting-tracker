@@ -1,0 +1,2207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Betting Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #f0f1f3;
+            --text-primary: #1a1a1a;
+            --text-secondary: #6c757d;
+            --text-tertiary: #999999;
+            --border-color: #e0e0e0;
+            --border-secondary: #d0d0d0;
+            --success: #27a745;
+            --danger: #dc3545;
+            --warning: #ff9800;
+            --info: #0066cc;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-primary: #1e1e1e;
+                --bg-secondary: #2d2d2d;
+                --bg-tertiary: #3a3a3a;
+                --text-primary: #e0e0e0;
+                --text-secondary: #b0b0b0;
+                --text-tertiary: #888888;
+                --border-color: #444444;
+                --border-secondary: #555555;
+            }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .header {
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .nav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+            overflow-x: auto;
+        }
+
+        .nav-btn {
+            padding: 12px 16px;
+            border: none;
+            background: transparent;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-btn.active {
+            color: var(--text-primary);
+            border-bottom-color: var(--info);
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background: var(--bg-secondary);
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .metric-value.positive {
+            color: var(--success);
+        }
+
+        .metric-value.negative {
+            color: var(--danger);
+        }
+
+        .card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 13px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--info);
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border-color);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--info);
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--info);
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s ease;
+        }
+
+        .range-display {
+            font-size: 12px;
+            margin-top: 4px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .range-display.low {
+            background: rgba(220, 53, 69, 0.15);
+            color: var(--danger);
+        }
+
+        .range-display.medium {
+            background: rgba(255, 152, 0, 0.15);
+            color: var(--warning);
+        }
+
+        .range-display.high {
+            background: rgba(39, 167, 69, 0.15);
+            color: var(--success);
+        }
+
+        button {
+            padding: 10px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-secondary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--border-color);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button.primary {
+            background: var(--info);
+            color: white;
+            border-color: var(--info);
+        }
+
+        button.primary:hover {
+            background: #0052a3;
+            border-color: #0052a3;
+        }
+
+        button.success {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        button.success:hover {
+            background: #228839;
+            border-color: #228839;
+        }
+
+        button.danger {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        button.danger:hover {
+            background: #bd2130;
+            border-color: #bd2130;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .row-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .row {
+                grid-template-columns: 1fr;
+            }
+
+            .row-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .bet-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .bet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .bet-header strong {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .bet-result {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .bet-result.win {
+            background: rgba(39, 167, 69, 0.15);
+            color: var(--success);
+        }
+
+        .bet-result.loss {
+            background: rgba(220, 53, 69, 0.15);
+            color: var(--danger);
+        }
+
+        .bet-result.pending {
+            background: rgba(255, 152, 0, 0.15);
+            color: var(--warning);
+        }
+
+        .bet-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .bet-detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .bet-detail-label {
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 0.5px;
+            color: var(--text-tertiary);
+        }
+
+        .deposit-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 4px solid var(--success);
+        }
+
+        .deposit-info {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .deposit-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(39, 167, 69, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .deposit-details {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .deposit-amount {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .deposit-date {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .insight {
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-left: 4px solid var(--warning);
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .insight.warning {
+            border-left-color: var(--danger);
+        }
+
+        .insight.success {
+            border-left-color: var(--success);
+        }
+
+        .insight.info {
+            border-left-color: var(--info);
+        }
+
+        .insight-text {
+            color: var(--text-primary);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-box {
+            background: var(--bg-secondary);
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-box-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .stat-box-value {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .action-buttons button {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .delete-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            font-size: 11px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .delete-btn:hover {
+            background: #bd2130;
+        }
+
+        .timestamp {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: rgba(39, 167, 69, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(39, 167, 69, 0.3);
+        }
+
+        .alert-error {
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(220, 53, 69, 0.3);
+        }
+
+        .alert-warning {
+            background: rgba(255, 152, 0, 0.1);
+            color: var(--warning);
+            border: 1px solid rgba(255, 152, 0, 0.3);
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 20px;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-list {
+            list-style: none;
+        }
+
+        .summary-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .summary-list li:last-child {
+            border-bottom: none;
+        }
+
+        .deposit-summary {
+            background: var(--bg-secondary);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            border-left: 4px solid var(--success);
+        }
+
+        .deposit-summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 13px;
+        }
+
+        .deposit-summary-row strong {
+            font-weight: 600;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .odds-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .odds-stat {
+            background: var(--bg-secondary);
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .odds-stat-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .odds-stat-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-top: 4px;
+        }
+
+        .lucky-number-badge {
+            display: inline-block;
+            background: rgba(0, 102, 204, 0.15);
+            color: var(--info);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--bg-primary);
+            padding: 24px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .backup-status {
+            background: var(--bg-secondary);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .backup-status.success {
+            border-left: 4px solid var(--success);
+            color: var(--success);
+        }
+
+        .backup-status.error {
+            border-left: 4px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 32px 16px;
+            color: var(--text-secondary);
+        }
+
+        .period-filter {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .period-btn {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .period-btn.active {
+            background: var(--info);
+            color: white;
+            border-color: var(--info);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="alert" class="alert"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>⚡ Professional Betting Tracker</h1>
+            <p>Advanced wager analytics, deposit tracking, and behavioral pattern analysis</p>
+            <div class="header-actions">
+                <button onclick="openBackupModal()" class="primary">☁️ Cloud Backup</button>
+                <button onclick="openDepositImport()" class="primary">📥 Import Deposits</button>
+            </div>
+        </div>
+
+        <div class="nav">
+            <button class="nav-btn active" onclick="switchView('dashboard')">Dashboard</button>
+            <button class="nav-btn" onclick="switchView('log')">Log Bet</button>
+            <button class="nav-btn" onclick="switchView('deposits')">Deposits</button>
+            <button class="nav-btn" onclick="switchView('history')">History</button>
+            <button class="nav-btn" onclick="switchView('odds-analysis')">Odds Analysis</button>
+            <button class="nav-btn" onclick="switchView('insights')">Insights</button>
+            <button class="nav-btn" onclick="switchView('export')">Export</button>
+        </div>
+
+        <!-- Dashboard View -->
+        <div id="dashboard" class="view active">
+            <div class="grid">
+                <div class="metric-card">
+                    <div class="metric-label">Total Wagered</div>
+                    <div class="metric-value" id="totalWagered">R0.00</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Total Deposited</div>
+                    <div class="metric-value" id="totalDeposited" style="color: var(--info);">R0.00</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Profit/Loss</div>
+                    <div class="metric-value" id="profitLoss">R0.00</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">ROI %</div>
+                    <div class="metric-value" id="roiPercent">0.00%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Win Rate</div>
+                    <div class="metric-value" id="winRate">0%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Biggest Win</div>
+                    <div class="metric-value positive" id="biggestWin">R0.00</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Biggest Loss</div>
+                    <div class="metric-value negative" id="biggestLoss">R0.00</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Current Streak</div>
+                    <div class="metric-value" id="streak">0</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Monthly Performance</h3>
+                <div class="chart-container">
+                    <canvas id="monthlyChart" role="img" aria-label="Monthly profit/loss chart">Monthly performance data</canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Recent Activity</h3>
+                <div id="recentActivity"></div>
+            </div>
+        </div>
+
+        <!-- Log Bet View -->
+        <div id="log" class="view">
+            <div class="card">
+                <h2>Pre-Bet Assessment</h2>
+                <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 20px;">This data helps identify your behavioral patterns over time</p>
+
+                <div class="form-group">
+                    <label>Mood</label>
+                    <input type="range" id="mood" min="1" max="10" value="5" oninput="updateMoodDisplay()">
+                    <div class="range-display" id="moodDisplay">5/10 - Neutral</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Confidence Level</label>
+                    <input type="range" id="confidence" min="1" max="10" value="5" oninput="updateConfidenceDisplay()">
+                    <div class="range-display" id="confidenceDisplay">5/10 - Neutral</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Sleep Quality</label>
+                    <select id="sleep">
+                        <option value="poor">Poor</option>
+                        <option value="fair" selected>Fair</option>
+                        <option value="good">Good</option>
+                        <option value="excellent">Excellent</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Reason for Bet</label>
+                    <select id="reason">
+                        <option value="">Select reason</option>
+                        <option value="research">Research/Analysis</option>
+                        <option value="live">Live Betting</option>
+                        <option value="chase">Chasing Loss</option>
+                        <option value="impulse">Impulse</option>
+                        <option value="system">System/Strategy</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Bet Type Selection</h2>
+
+                <div class="form-group">
+                    <label>Bet Category</label>
+                    <select id="betCategory" onchange="updateBetTypeOptions()">
+                        <option value="sports">Sports</option>
+                        <option value="lucky">Lucky Numbers</option>
+                    </select>
+                </div>
+
+                <div id="sportsSection">
+                    <div class="form-group">
+                        <label>Date & Time (24-hour format)</label>
+                        <input type="datetime-local" id="betDateTime">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Bookmaker</label>
+                        <input type="text" id="bookmaker" placeholder="e.g. Betking, Sportingbet, Ebet">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sport/Game</label>
+                        <select id="sport" onchange="updateBetTypeOptions()">
+                            <option value="">Select sport</option>
+                            <option value="football">Football (Soccer)</option>
+                            <option value="basketball">Basketball (NBA)</option>
+                            <option value="nfl">NFL (American Football)</option>
+                            <option value="rugby">Rugby</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Bet Type</label>
+                        <select id="betType">
+                            <option value="">Select bet type</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group">
+                            <label>Odds</label>
+                            <input type="number" id="odds" placeholder="1.50" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Stake (R)</label>
+                            <input type="number" id="stake" placeholder="0.00" step="0.01" min="0">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Potential Payout</label>
+                        <input type="text" id="potentialPayout" readonly style="background: var(--bg-tertiary); cursor: not-allowed;">
+                    </div>
+                </div>
+
+                <div id="luckySection" style="display: none;">
+                    <div class="form-group">
+                        <label>Date & Time (24-hour format)</label>
+                        <input type="datetime-local" id="luckyDateTime">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Lucky Number(s)</label>
+                        <input type="text" id="luckyNumbers" placeholder="e.g. 7, 23, 15 (comma-separated)">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Stake (R)</label>
+                        <input type="number" id="luckyStake" placeholder="0.00" step="0.01" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="luckyDescription" placeholder="e.g. Daily lucky number draw, lottery ticket" rows="3" style="resize: vertical;"></textarea>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="primary" onclick="saveBet()">Place Bet</button>
+                    <button onclick="clearBetForm()">Clear</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deposits View -->
+        <div id="deposits" class="view">
+            <div class="card">
+                <h2>Deposit Report</h2>
+
+                <div class="deposit-summary" id="depositSummary">
+                    <div class="deposit-summary-row">
+                        <span>Total Deposits:</span>
+                        <strong id="summaryTotalDeposits">R0.00</strong>
+                    </div>
+                    <div class="deposit-summary-row">
+                        <span>Number of Deposits:</span>
+                        <strong id="summaryDepositCount">0</strong>
+                    </div>
+                    <div class="deposit-summary-row">
+                        <span>Average per Deposit:</span>
+                        <strong id="summaryAvgDeposit">R0.00</strong>
+                    </div>
+                </div>
+
+                <div class="section-title">Period Breakdown</div>
+                <div style="margin-bottom: 20px;">
+                    <select id="depositPeriodFilter" onchange="filterDepositsByPeriod()">
+                        <option value="all">All Time</option>
+                        <option value="current-month">Current Month</option>
+                        <option value="last-month">Last Month</option>
+                        <option value="last-3-months">Last 3 Months</option>
+                        <option value="last-6-months">Last 6 Months</option>
+                    </select>
+                </div>
+
+                <div id="depositList"></div>
+
+                <div class="action-buttons" style="margin-top: 20px;">
+                    <button class="success" onclick="generateDepositPDF()">📄 Download PDF Report</button>
+                    <button onclick="addManualDeposit()">➕ Add Deposit</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- History View -->
+        <div id="history" class="view">
+            <div class="card">
+                <h2>Bet History</h2>
+                <div style="margin-bottom: 16px; display: flex; gap: 12px; flex-wrap: wrap;">
+                    <select id="filterResult" onchange="displayBetHistory()" style="flex: 1; min-width: 150px;">
+                        <option value="">All Results</option>
+                        <option value="win">Wins Only</option>
+                        <option value="loss">Losses Only</option>
+                        <option value="pending">Pending Only</option>
+                        <option value="lucky">Lucky Numbers Only</option>
+                    </select>
+                    <select id="sportFilter" onchange="displayBetHistory()" style="flex: 1; min-width: 150px;">
+                        <option value="">All Sports</option>
+                        <option value="football">Football</option>
+                        <option value="basketball">Basketball</option>
+                        <option value="nfl">NFL</option>
+                        <option value="rugby">Rugby</option>
+                    </select>
+                    <button onclick="displayBetHistory()">Refresh</button>
+                </div>
+                <div id="betHistory"></div>
+            </div>
+        </div>
+
+        <!-- Odds Analysis View -->
+        <div id="odds-analysis" class="view">
+            <div class="card">
+                <h2>Odds Analysis</h2>
+
+                <div class="period-filter">
+                    <button class="period-btn active" onclick="switchOddsPeriod('all')">All Time</button>
+                    <button class="period-btn" onclick="switchOddsPeriod('week')">This Week</button>
+                    <button class="period-btn" onclick="switchOddsPeriod('month')">This Month</button>
+                    <button class="period-btn" onclick="switchOddsPeriod('year')">This Year</button>
+                </div>
+
+                <div class="form-group">
+                    <label>Filter by Sport</label>
+                    <select id="oddsOddsSportFilter" onchange="generateOddsAnalysis()">
+                        <option value="all">All Sports</option>
+                        <option value="football">Football</option>
+                        <option value="basketball">Basketball</option>
+                        <option value="nfl">NFL</option>
+                        <option value="rugby">Rugby</option>
+                    </select>
+                </div>
+
+                <div id="oddsStats" class="odds-stats"></div>
+
+                <div class="chart-container">
+                    <canvas id="oddsChart" role="img" aria-label="Odds distribution chart">Odds data</canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Insights View -->
+        <div id="insights" class="view">
+            <div class="card">
+                <h2>Behavioral Insights & Patterns</h2>
+                <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 20px;">Patterns emerge after 20+ bets. These insights highlight your actual performance vs. different conditions.</p>
+                <div id="insightsList"></div>
+            </div>
+        </div>
+
+        <!-- Export View -->
+        <div id="export" class="view">
+            <div class="card">
+                <h2>Export Your Data</h2>
+                <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 20px;">Download your complete betting history and deposit records for external analysis.</p>
+
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-box-label">Total Bets</div>
+                        <div class="stat-box-value" id="exportTotalBets">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-box-label">Total Deposits</div>
+                        <div class="stat-box-value" id="exportTotalDeposits">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-box-label">Data Points</div>
+                        <div class="stat-box-value" id="exportDataPoints">0</div>
+                    </div>
+                </div>
+
+                <div class="section-title">Export Formats</div>
+
+                <button class="success" onclick="exportCSV()" style="width: 100%; margin-bottom: 12px;">
+                    📥 Download Bets as CSV
+                </button>
+
+                <button onclick="exportJSON()" style="width: 100%; margin-bottom: 12px;">
+                    📥 Download All Data as JSON
+                </button>
+
+                <button onclick="exportDepositsCSV()" style="width: 100%;">
+                    📥 Download Deposits as CSV
+                </button>
+
+                <div style="margin-top: 20px; padding: 12px; background: var(--bg-secondary); border-radius: 6px; font-size: 13px;">
+                    <strong>CSV Format:</strong> Includes all bet details, assessment data, and results. Perfect for Excel, Google Sheets, or R/Python analysis.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Backup Modal -->
+    <div id="backupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>☁️ Cloud Backup</span>
+                <button class="modal-close" onclick="closeBackupModal()">&times;</button>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px;">Back up your betting data to the cloud with secure encryption and 2FA protection.</p>
+
+            <div id="backupStatus"></div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="backupEmail" placeholder="your@email.com">
+            </div>
+
+            <div class="form-group">
+                <label>Backup Password (min 8 chars)</label>
+                <input type="password" id="backupPassword" placeholder="••••••••">
+            </div>
+
+            <div class="form-group">
+                <label>2FA Code (6 digits)</label>
+                <input type="text" id="backup2FA" placeholder="000000" maxlength="6">
+            </div>
+
+            <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">
+                Note: Backup is encrypted locally before transmission. Your data is never stored unencrypted on our servers.
+            </p>
+
+            <button class="primary" onclick="performBackup()" style="width: 100%; margin-bottom: 12px;">Create Backup</button>
+            <button onclick="closeBackupModal()" style="width: 100%;">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        let bets = JSON.parse(localStorage.getItem('bets')) || [];
+        let deposits = JSON.parse(localStorage.getItem('deposits')) || [];
+        let chartInstance = null;
+        let oddsChartInstance = null;
+        let currentOddsPeriod = 'all';
+
+        const BET_TYPES = {
+            football: [
+                'Overall Winner',
+                'Double Chance',
+                'Handicap',
+                'Total Goals (Over/Under)',
+                'Both Teams to Score',
+                'Draw No Bet',
+                'Total Corners (Over/Under)',
+                'Total Cards (Over/Under)',
+                'Other'
+            ],
+            basketball: [
+                'Moneyline',
+                'Spread',
+                'Total Points (Over/Under)',
+                'Quarter Winner',
+                'Player Prop',
+                'Other'
+            ],
+            nfl: [
+                'Moneyline',
+                'Spread',
+                'Total Points (Over/Under)',
+                'Quarter Winner',
+                'Half Winner',
+                'Player Prop',
+                'Other'
+            ],
+            rugby: [
+                'Moneyline',
+                'Handicap',
+                'Total Points (Over/Under)',
+                'Try Scorer',
+                'Half Winner',
+                'Other'
+            ]
+        };
+
+        function generateDemoData() {
+            const now = new Date();
+            return [
+                {
+                    id: 1,
+                    date: new Date(now.getTime() - 86400000),
+                    bookmaker: 'Betking',
+                    sport: 'football',
+                    betType: 'Overall Winner',
+                    odds: 2.50,
+                    stake: 500,
+                    potentialPayout: 1250,
+                    result: 'win',
+                    resultAmount: 1250,
+                    mood: 7,
+                    confidence: 8,
+                    sleep: 'good',
+                    reason: 'research',
+                    category: 'sports'
+                },
+                {
+                    id: 2,
+                    date: new Date(now.getTime() - 172800000),
+                    category: 'lucky',
+                    luckyNumbers: '7,23,15',
+                    stake: 100,
+                    result: 'loss',
+                    resultAmount: 0,
+                    mood: 6,
+                    confidence: 4,
+                    sleep: 'fair'
+                }
+            ];
+        }
+
+        function switchView(viewName) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewName).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (viewName === 'dashboard') updateDashboard();
+            if (viewName === 'history') displayBetHistory();
+            if (viewName === 'insights') generateInsights();
+            if (viewName === 'export') updateExportStats();
+            if (viewName === 'deposits') updateDepositDisplay();
+            if (viewName === 'odds-analysis') generateOddsAnalysis();
+        }
+
+        function updateMoodDisplay() {
+            const mood = document.getElementById('mood').value;
+            const moodDisplay = document.getElementById('moodDisplay');
+            let description = '';
+            let className = '';
+
+            if (mood <= 3) {
+                description = 'Very Low';
+                className = 'low';
+            } else if (mood <= 5) {
+                description = 'Neutral';
+                className = 'medium';
+            } else if (mood <= 7) {
+                description = 'Good';
+                className = 'medium';
+            } else {
+                description = 'Excellent';
+                className = 'high';
+            }
+
+            moodDisplay.textContent = `${mood}/10 - ${description}`;
+            moodDisplay.className = `range-display ${className}`;
+        }
+
+        function updateConfidenceDisplay() {
+            const confidence = document.getElementById('confidence').value;
+            const confDisplay = document.getElementById('confidenceDisplay');
+            let description = '';
+            let className = '';
+
+            if (confidence <= 3) {
+                description = 'Very Low';
+                className = 'low';
+            } else if (confidence <= 5) {
+                description = 'Neutral';
+                className = 'medium';
+            } else if (confidence <= 7) {
+                description = 'Good';
+                className = 'medium';
+            } else {
+                description = 'Very High';
+                className = 'high';
+            }
+
+            confDisplay.textContent = `${confidence}/10 - ${description}`;
+            confDisplay.className = `range-display ${className}`;
+        }
+
+        function updateBetTypeOptions() {
+            const category = document.getElementById('betCategory').value;
+            const sport = document.getElementById('sport').value;
+
+            document.getElementById('sportsSection').style.display = category === 'sports' ? 'block' : 'none';
+            document.getElementById('luckySection').style.display = category === 'lucky' ? 'block' : 'none';
+
+            if (category === 'sports' && sport) {
+                const betTypeSelect = document.getElementById('betType');
+                const types = BET_TYPES[sport] || [];
+                betTypeSelect.innerHTML = '<option value="">Select bet type</option>';
+                types.forEach(type => {
+                    const option = document.createElement('option');
+                    option.value = type;
+                    option.textContent = type;
+                    betTypeSelect.appendChild(option);
+                });
+            }
+        }
+
+        function updatePotentialPayout() {
+            const odds = parseFloat(document.getElementById('odds').value) || 0;
+            const stake = parseFloat(document.getElementById('stake').value) || 0;
+            const payout = (odds * stake).toFixed(2);
+            document.getElementById('potentialPayout').value = payout > 0 ? 'R' + payout : '';
+        }
+
+        document.getElementById('odds').addEventListener('change', updatePotentialPayout);
+        document.getElementById('odds').addEventListener('input', updatePotentialPayout);
+        document.getElementById('stake').addEventListener('change', updatePotentialPayout);
+        document.getElementById('stake').addEventListener('input', updatePotentialPayout);
+
+        function saveBet() {
+            const category = document.getElementById('betCategory').value;
+
+            if (category === 'sports') {
+                saveSportsBet();
+            } else if (category === 'lucky') {
+                saveLuckyNumberBet();
+            }
+        }
+
+        function saveSportsBet() {
+            const bookmaker = document.getElementById('bookmaker').value.trim();
+            const sport = document.getElementById('sport').value;
+            const betType = document.getElementById('betType').value;
+            const odds = parseFloat(document.getElementById('odds').value);
+            const stake = parseFloat(document.getElementById('stake').value);
+
+            if (!bookmaker || !sport || !betType || !odds || !stake) {
+                showAlert('Please fill in all required fields', 'error');
+                return;
+            }
+
+            const newBet = {
+                id: bets.length > 0 ? Math.max(...bets.map(b => b.id || 0)) + 1 : 1,
+                date: new Date(document.getElementById('betDateTime').value),
+                bookmaker: bookmaker,
+                sport: sport,
+                betType: betType,
+                odds: odds,
+                stake: stake,
+                potentialPayout: odds * stake,
+                result: 'pending',
+                resultAmount: 0,
+                mood: parseInt(document.getElementById('mood').value),
+                confidence: parseInt(document.getElementById('confidence').value),
+                sleep: document.getElementById('sleep').value,
+                reason: document.getElementById('reason').value,
+                category: 'sports'
+            };
+
+            bets.push(newBet);
+            saveBetsToStorage();
+            clearBetForm();
+            showAlert('Sports bet placed successfully!', 'success');
+            switchView('dashboard');
+        }
+
+        function saveLuckyNumberBet() {
+            const luckyNumbers = document.getElementById('luckyNumbers').value.trim();
+            const stake = parseFloat(document.getElementById('luckyStake').value);
+
+            if (!luckyNumbers || !stake) {
+                showAlert('Please fill in all required fields', 'error');
+                return;
+            }
+
+            const newBet = {
+                id: bets.length > 0 ? Math.max(...bets.map(b => b.id || 0)) + 1 : 1,
+                date: new Date(document.getElementById('luckyDateTime').value),
+                category: 'lucky',
+                luckyNumbers: luckyNumbers,
+                stake: stake,
+                result: 'pending',
+                resultAmount: 0,
+                mood: parseInt(document.getElementById('mood').value),
+                confidence: parseInt(document.getElementById('confidence').value),
+                sleep: document.getElementById('sleep').value,
+                description: document.getElementById('luckyDescription').value
+            };
+
+            bets.push(newBet);
+            saveBetsToStorage();
+            clearBetForm();
+            showAlert('Lucky number bet placed successfully!', 'success');
+            switchView('dashboard');
+        }
+
+        function saveBetsToStorage() {
+            localStorage.setItem('bets', JSON.stringify(bets));
+        }
+
+        function saveDepositsToStorage() {
+            localStorage.setItem('deposits', JSON.stringify(deposits));
+        }
+
+        function clearBetForm() {
+            document.getElementById('bookmaker').value = '';
+            document.getElementById('sport').value = '';
+            document.getElementById('betType').value = '';
+            document.getElementById('odds').value = '';
+            document.getElementById('stake').value = '';
+            document.getElementById('potentialPayout').value = '';
+            document.getElementById('luckyNumbers').value = '';
+            document.getElementById('luckyStake').value = '';
+            document.getElementById('luckyDescription').value = '';
+            document.getElementById('mood').value = '5';
+            document.getElementById('confidence').value = '5';
+            document.getElementById('sleep').value = 'fair';
+            document.getElementById('reason').value = '';
+            updateMoodDisplay();
+            updateConfidenceDisplay();
+        }
+
+        function showAlert(message, type) {
+            const alertEl = document.getElementById('alert');
+            alertEl.textContent = message;
+            alertEl.className = `alert alert-${type} show`;
+            setTimeout(() => alertEl.classList.remove('show'), 3000);
+        }
+
+        function calculateMetrics() {
+            const sportsBets = bets.filter(b => b.category === 'sports');
+            const settled = sportsBets.filter(b => b.result !== 'pending');
+            const won = settled.filter(b => b.result === 'win');
+
+            const totalWagered = sportsBets.reduce((sum, b) => sum + b.stake, 0);
+            const totalDeposited = deposits.reduce((sum, d) => sum + d.amount, 0);
+            const totalReturns = settled.reduce((sum, b) => sum + b.resultAmount, 0);
+            const profitLoss = totalReturns - settled.reduce((sum, b) => sum + b.stake, 0);
+            const roi = totalWagered ? ((profitLoss / totalWagered) * 100).toFixed(2) : 0;
+            const winRate = settled.length ? ((won.length / settled.length) * 100).toFixed(1) : 0;
+
+            const wins = won.map(b => b.resultAmount - b.stake);
+            const losses = settled.filter(b => b.result === 'loss').map(b => -b.stake);
+
+            const biggestWin = wins.length ? Math.max(...wins) : 0;
+            const biggestLoss = losses.length ? Math.min(...losses) : 0;
+
+            let streak = 0,
+                streakType = 'W';
+            for (let i = settled.length - 1; i >= 0; i--) {
+                if (i === settled.length - 1) streakType = settled[i].result === 'win' ? 'W' : 'L';
+                if (settled[i].result === 'win' && streakType === 'W') streak++;
+                else if (settled[i].result === 'loss' && streakType === 'L') streak++;
+                else break;
+            }
+
+            return {
+                totalWagered: totalWagered.toFixed(2),
+                totalDeposited: totalDeposited.toFixed(2),
+                profitLoss: profitLoss.toFixed(2),
+                roi,
+                winRate,
+                biggestWin: biggestWin.toFixed(2),
+                biggestLoss: biggestLoss.toFixed(2),
+                streak: streak > 0 ? (streakType === 'W' ? '+' + streak : '-' + streak) : '0'
+            };
+        }
+
+        function updateDashboard() {
+            const metrics = calculateMetrics();
+
+            document.getElementById('totalWagered').textContent = 'R' + metrics.totalWagered;
+            document.getElementById('totalDeposited').textContent = 'R' + metrics.totalDeposited;
+
+            const plNode = document.getElementById('profitLoss');
+            plNode.textContent = 'R' + metrics.profitLoss;
+            plNode.className = 'metric-value ' + (parseFloat(metrics.profitLoss) >= 0 ? 'positive' : 'negative');
+
+            const roiNode = document.getElementById('roiPercent');
+            roiNode.textContent = metrics.roi + '%';
+            roiNode.className = 'metric-value ' + (parseFloat(metrics.roi) >= 0 ? 'positive' : 'negative');
+
+            document.getElementById('winRate').textContent = metrics.winRate + '%';
+            document.getElementById('biggestWin').textContent = 'R' + metrics.biggestWin;
+            document.getElementById('biggestLoss').textContent = 'R' + metrics.biggestLoss;
+            document.getElementById('streak').textContent = metrics.streak;
+
+            drawMonthlyChart();
+            displayRecentActivity();
+        }
+
+        function displayRecentActivity() {
+            const recent = bets.slice(-5).reverse();
+            if (recent.length === 0) {
+                document.getElementById('recentActivity').innerHTML = '<div class="empty-state"><p>No bets yet.</p></div>';
+                return;
+            }
+
+            const html = recent.map(bet => {
+                if (bet.category === 'lucky') {
+                    return `
+                        <div class="bet-row">
+                            <div class="bet-header">
+                                <strong>🎰 Lucky Numbers: ${bet.luckyNumbers}</strong>
+                                <span class="bet-result ${bet.result}">${bet.result.toUpperCase()}</span>
+                            </div>
+                            <div class="bet-details">
+                                <div class="bet-detail-item">
+                                    <span class="bet-detail-label">Stake</span>
+                                    <span>R${bet.stake.toFixed(2)}</span>
+                                </div>
+                            </div>
+                            <div class="timestamp">${new Date(bet.date).toLocaleString('en-ZA', { hour12: false })}</div>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="bet-row">
+                            <div class="bet-header">
+                                <strong>${bet.sport.charAt(0).toUpperCase() + bet.sport.slice(1)}</strong>
+                                <span class="bet-result ${bet.result}">${bet.result.toUpperCase()}</span>
+                            </div>
+                            <div class="bet-details">
+                                <div class="bet-detail-item">
+                                    <span class="bet-detail-label">Bookmaker</span>
+                                    <span>${bet.bookmaker}</span>
+                                </div>
+                                <div class="bet-detail-item">
+                                    <span class="bet-detail-label">Stake</span>
+                                    <span>R${bet.stake.toFixed(2)}</span>
+                                </div>
+                                <div class="bet-detail-item">
+                                    <span class="bet-detail-label">Odds</span>
+                                    <span>${bet.odds}</span>
+                                </div>
+                            </div>
+                            <div class="timestamp">${new Date(bet.date).toLocaleString('en-ZA', { hour12: false })}</div>
+                        </div>
+                    `;
+                }
+            }).join('');
+            document.getElementById('recentActivity').innerHTML = html;
+        }
+
+        function drawMonthlyChart() {
+            const sportsBets = bets.filter(b => b.category === 'sports');
+            const grouped = {};
+            sportsBets.forEach(bet => {
+                const month = new Date(bet.date).toLocaleDateString('en-ZA', { year: 'numeric', month: 'short' });
+                if (!grouped[month]) grouped[month] = { wagered: 0, payout: 0 };
+                grouped[month].wagered += bet.stake;
+                grouped[month].payout += bet.result !== 'pending' ? bet.resultAmount : 0;
+            });
+
+            const labels = Object.keys(grouped).slice(-12);
+            const profitData = labels.map(m => grouped[m].payout - grouped[m].wagered);
+
+            const ctx = document.getElementById('monthlyChart');
+            if (chartInstance) chartInstance.destroy();
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Profit/Loss',
+                        data: profitData,
+                        backgroundColor: profitData.map(v => v >= 0 ? '#27a745' : '#dc3545')
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayBetHistory() {
+            const filterResult = document.getElementById('filterResult').value;
+            const sportFilter = document.getElementById('sportFilter').value;
+
+            let filtered = bets;
+
+            if (filterResult === 'lucky') {
+                filtered = filtered.filter(b => b.category === 'lucky');
+            } else if (filterResult) {
+                filtered = filtered.filter(b => b.result === filterResult && b.category === 'sports');
+            } else {
+                filtered = filtered.filter(b => b.category === 'sports' || (filterResult !== 'lucky' && b.category === 'lucky'));
+            }
+
+            if (sportFilter) {
+                filtered = filtered.filter(b => b.sport === sportFilter);
+            }
+
+            if (filtered.length === 0) {
+                document.getElementById('betHistory').innerHTML = '<div class="no-results"><p>No bets found.</p></div>';
+                return;
+            }
+
+            const html = filtered.slice().reverse().map(bet => {
+                if (bet.category === 'lucky') {
+                    return `
+                        <div class="bet-row">
+                            <div class="bet-header">
+                                <strong>🎰 Lucky Numbers</strong>
+                                <span class="bet-result ${bet.result}">${bet.result.toUpperCase()}</span>
+                            </div>
+                            <div class="bet-details">
+                                <div class="bet-detail-item">
+                                    <span class="bet-detail-label">Numbers</span>
+                                    <span>${bet.luckyNumbers}</span>
+                                </div>
+                                <div class="bet-detail-item">
+                                    <span class="bet-detail-label">Stake</span>
+                                    <span>R${bet.stake.toFixed(2)}</span>
+                                </div>
+                                <div class="bet-detail-item">
+                                    <span class="bet-detail-label">Mood</span>
+                                    <span>${bet.mood}/10</span>
+                                </div>
+                            </div>
+                            <div class="timestamp">${new Date(bet.date).toLocaleString('en-ZA', { hour12: false })}</div>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="bet-row">
+                            <div class="bet-header">
+                                <strong>${bet.sport.charAt(0).toUpperCase() + bet.sport.slice(1)} @ ${bet.bookmaker}</strong>
+                                <span class="bet-result ${bet.result}">${bet.result.toUpperCase()}</span>
+                            </div>
+                            <div class="bet-details">
+                                <div class="bet-detail-item">
+                                    <span class="bet-detail-label">Type</span>
+                                    <span>${bet.betType}</span>
+                                </div>
+                                <div class="bet-detail-item">
+                                    <span class="bet-detail-label">Odds</span>
+                                    <span>${bet.odds}</span>
+                                </div>
+                                <div class="bet-detail-item">
+                                    <span class="bet-detail-label">Stake</span>
+                                    <span>R${bet.stake.toFixed(2)}</span>
+                                </div>
+                                <div class="bet-detail-item">
+                                    <span class="bet-detail-label">Potential</span>
+                                    <span>R${bet.potentialPayout.toFixed(2)}</span>
+                                </div>
+                            </div>
+                            <div style="border-top: 1px solid var(--border-color); padding-top: 8px; margin-top: 8px;">
+                                <div class="bet-details">
+                                    <div class="bet-detail-item">
+                                        <span class="bet-detail-label">Mood</span>
+                                        <span>${bet.mood}/10</span>
+                                    </div>
+                                    <div class="bet-detail-item">
+                                        <span class="bet-detail-label">Confidence</span>
+                                        <span>${bet.confidence}/10</span>
+                                    </div>
+                                    <div class="bet-detail-item">
+                                        <span class="bet-detail-label">Sleep</span>
+                                        <span>${bet.sleep}</span>
+                                    </div>
+                                    <div class="bet-detail-item">
+                                        <span class="bet-detail-label">Reason</span>
+                                        <span>${bet.reason || 'N/A'}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="timestamp">${new Date(bet.date).toLocaleString('en-ZA', { hour12: false })}</div>
+                        </div>
+                    `;
+                }
+            }).join('');
+            document.getElementById('betHistory').innerHTML = html;
+        }
+
+        function updateDepositDisplay() {
+            updateDepositSummary();
+            filterDepositsByPeriod();
+        }
+
+        function updateDepositSummary() {
+            const totalDeposited = deposits.reduce((sum, d) => sum + d.amount, 0);
+            const avgDeposit = deposits.length ? (totalDeposited / deposits.length).toFixed(2) : 0;
+
+            document.getElementById('summaryTotalDeposits').textContent = 'R' + totalDeposited.toFixed(2);
+            document.getElementById('summaryDepositCount').textContent = deposits.length;
+            document.getElementById('summaryAvgDeposit').textContent = 'R' + avgDeposit;
+        }
+
+        function filterDepositsByPeriod() {
+            const period = document.getElementById('depositPeriodFilter').value;
+            const now = new Date();
+            let filtered = deposits;
+
+            if (period === 'current-month') {
+                filtered = deposits.filter(d => {
+                    const dDate = new Date(d.date);
+                    return dDate.getMonth() === now.getMonth() && dDate.getFullYear() === now.getFullYear();
+                });
+            } else if (period === 'last-month') {
+                const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1);
+                filtered = deposits.filter(d => {
+                    const dDate = new Date(d.date);
+                    return dDate.getMonth() === lastMonth.getMonth() && dDate.getFullYear() === lastMonth.getFullYear();
+                });
+            } else if (period === 'last-3-months') {
+                const threeMonthsAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
+                filtered = deposits.filter(d => new Date(d.date) >= threeMonthsAgo);
+            } else if (period === 'last-6-months') {
+                const sixMonthsAgo = new Date(now.getTime() - 180 * 24 * 60 * 60 * 1000);
+                filtered = deposits.filter(d => new Date(d.date) >= sixMonthsAgo);
+            }
+
+            const html = filtered.slice().reverse().map(deposit => `
+                <div class="deposit-row">
+                    <div class="deposit-info">
+                        <div class="deposit-icon">↓</div>
+                        <div class="deposit-details">
+                            <div class="deposit-amount">R${deposit.amount.toFixed(2)}</div>
+                            <div class="deposit-date">${new Date(deposit.date).toLocaleString('en-ZA', { hour12: false })}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('depositList').innerHTML = html || '<div class="no-results"><p>No deposits in this period.</p></div>';
+        }
+
+        function addManualDeposit() {
+            const amount = prompt('Enter deposit amount (R):');
+            if (!amount || isNaN(amount) || parseFloat(amount) <= 0) {
+                showAlert('Invalid amount entered', 'error');
+                return;
+            }
+
+            const deposit = {
+                id: deposits.length > 0 ? Math.max(...deposits.map(d => d.id || 0)) + 1 : 1,
+                date: new Date(),
+                amount: parseFloat(amount)
+            };
+
+            deposits.push(deposit);
+            saveDepositsToStorage();
+            updateDepositDisplay();
+            showAlert('Deposit added successfully!', 'success');
+        }
+
+        function generateDepositPDF() {
+            const element = document.createElement('div');
+            element.style.padding = '20px';
+            element.style.backgroundColor = '#ffffff';
+            element.style.color = '#000000';
+
+            const totalDeposited = deposits.reduce((sum, d) => sum + d.amount, 0);
+            const avgDeposit = deposits.length ? (totalDeposited / deposits.length).toFixed(2) : 0;
+
+            element.innerHTML = `
+                <h1 style="text-align: center; margin-bottom: 20px;">Deposit Report</h1>
+                <p style="text-align: center; margin-bottom: 30px;">Generated: ${new Date().toLocaleString('en-ZA', { hour12: false })}</p>
+
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                    <tr style="background-color: #f0f0f0;">
+                        <td style="padding: 10px; border: 1px solid #ddd;"><strong>Total Deposits</strong></td>
+                        <td style="padding: 10px; border: 1px solid #ddd; text-align: right;"><strong>R${totalDeposited.toFixed(2)}</strong></td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px; border: 1px solid #ddd;">Number of Deposits</td>
+                        <td style="padding: 10px; border: 1px solid #ddd; text-align: right;">${deposits.length}</td>
+                    </tr>
+                    <tr style="background-color: #f0f0f0;">
+                        <td style="padding: 10px; border: 1px solid #ddd;">Average per Deposit</td>
+                        <td style="padding: 10px; border: 1px solid #ddd; text-align: right;">R${avgDeposit}</td>
+                    </tr>
+                </table>
+
+                <h3 style="margin-top: 30px; margin-bottom: 15px;">Deposit Details</h3>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background-color: #f0f0f0;">
+                            <th style="padding: 10px; border: 1px solid #ddd; text-align: left;">#</th>
+                            <th style="padding: 10px; border: 1px solid #ddd; text-align: left;">Date & Time</th>
+                            <th style="padding: 10px; border: 1px solid #ddd; text-align: right;">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${deposits.map((d, idx) => `
+                            <tr>
+                                <td style="padding: 10px; border: 1px solid #ddd;">${idx + 1}</td>
+                                <td style="padding: 10px; border: 1px solid #ddd;">${new Date(d.date).toLocaleString('en-ZA', { hour12: false })}</td>
+                                <td style="padding: 10px; border: 1px solid #ddd; text-align: right;">R${d.amount.toFixed(2)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+
+                <p style="margin-top: 30px; font-size: 12px; color: #666;">This report is for personal record-keeping. Deposits only - other transactions excluded.</p>
+            `;
+
+            const opt = {
+                margin: 10,
+                filename: `deposit-report-${new Date().toISOString().split('T')[0]}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
+            };
+
+            html2pdf().set(opt).from(element).save();
+            showAlert('PDF downloaded successfully!', 'success');
+        }
+
+        function switchOddsPeriod(period) {
+            currentOddsPeriod = period;
+            document.querySelectorAll('.period-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            generateOddsAnalysis();
+        }
+
+        function generateOddsAnalysis() {
+            const sportFilter = document.getElementById('oddsOddsSportFilter').value;
+            const now = new Date();
+            let filtered = bets.filter(b => b.category === 'sports' && b.odds);
+
+            // Filter by period
+            if (currentOddsPeriod === 'week') {
+                const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                filtered = filtered.filter(b => new Date(b.date) >= weekAgo);
+            } else if (currentOddsPeriod === 'month') {
+                const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+                filtered = filtered.filter(b => new Date(b.date) >= monthAgo);
+            } else if (currentOddsPeriod === 'year') {
+                const yearAgo = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
+                filtered = filtered.filter(b => new Date(b.date) >= yearAgo);
+            }
+
+            // Filter by sport
+            if (sportFilter !== 'all') {
+                filtered = filtered.filter(b => b.sport === sportFilter);
+            }
+
+            const odds = filtered.map(b => b.odds).sort((a, b) => a - b);
+            const minOdds = odds.length ? odds[0] : 0;
+            const maxOdds = odds.length ? odds[odds.length - 1] : 0;
+            const avgOdds = odds.length ? (odds.reduce((a, b) => a + b) / odds.length).toFixed(2) : 0;
+
+            const statsHtml = `
+                <div class="odds-stat">
+                    <div class="odds-stat-label">Minimum Odds</div>
+                    <div class="odds-stat-value">${minOdds.toFixed(2)}</div>
+                </div>
+                <div class="odds-stat">
+                    <div class="odds-stat-label">Maximum Odds</div>
+                    <div class="odds-stat-value">${maxOdds.toFixed(2)}</div>
+                </div>
+                <div class="odds-stat">
+                    <div class="odds-stat-label">Average Odds</div>
+                    <div class="odds-stat-value">${avgOdds}</div>
+                </div>
+                <div class="odds-stat">
+                    <div class="odds-stat-label">Total Bets</div>
+                    <div class="odds-stat-value">${filtered.length}</div>
+                </div>
+            `;
+            document.getElementById('oddsStats').innerHTML = statsHtml;
+
+            // Draw odds distribution chart
+            const oddRanges = {
+                '1.0-1.5': 0,
+                '1.5-2.0': 0,
+                '2.0-3.0': 0,
+                '3.0-5.0': 0,
+                '5.0+': 0
+            };
+
+            odds.forEach(odd => {
+                if (odd <= 1.5) oddRanges['1.0-1.5']++;
+                else if (odd <= 2.0) oddRanges['1.5-2.0']++;
+                else if (odd <= 3.0) oddRanges['2.0-3.0']++;
+                else if (odd <= 5.0) oddRanges['3.0-5.0']++;
+                else oddRanges['5.0+']++;
+            });
+
+            const ctx = document.getElementById('oddsChart');
+            if (oddsChartInstance) oddsChartInstance.destroy();
+
+            oddsChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(oddRanges),
+                    datasets: [{
+                        label: 'Number of Bets',
+                        data: Object.values(oddRanges),
+                        backgroundColor: '#0066cc'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function generateInsights() {
+            const insights = [];
+            const settled = bets.filter(b => b.result !== 'pending' && b.category === 'sports');
+
+            if (settled.length < 5) {
+                document.getElementById('insightsList').innerHTML = '<div class="insight info"><span class="insight-text">ℹ️ Need at least 5 settled bets to generate insights. Keep tracking!</span></div>';
+                return;
+            }
+
+            // Late-night betting analysis
+            const lateNightBets = bets.filter(b => {
+                const hour = new Date(b.date).getHours();
+                return hour >= 23 || hour < 6;
+            });
+            if (lateNightBets.length > 0) {
+                const lateSettled = lateNightBets.filter(b => b.result !== 'pending' && b.category === 'sports');
+                if (lateSettled.length > 0) {
+                    const lateWinRate = (lateSettled.filter(b => b.result === 'win').length / lateSettled.length) * 100;
+                    const avgWinRate = (settled.filter(b => b.result === 'win').length / settled.length) * 100;
+                    if (lateWinRate < avgWinRate - 15) {
+                        insights.push({
+                            type: 'warning',
+                            text: `⚠️ Late-night betting: ${lateWinRate.toFixed(0)}% win rate vs ${avgWinRate.toFixed(0)}% overall. You lose significantly more after midnight.`
+                        });
+                    }
+                }
+            }
+
+            // Chasing losses
+            const chasingBets = settled.filter(b => b.reason === 'chase');
+            if (chasingBets.length > 0) {
+                const chasingWinRate = (chasingBets.filter(b => b.result === 'win').length / chasingBets.length) * 100;
+                insights.push({
+                    type: 'warning',
+                    text: `⚠️ CHASING DETECTED: ${chasingBets.length} bets placed to recover losses. Win rate: ${chasingWinRate.toFixed(0)}%. High-risk behavior.`
+                });
+            }
+
+            // Confidence correlation
+            const highConfidence = settled.filter(b => b.confidence >= 8);
+            const lowConfidence = settled.filter(b => b.confidence <= 4);
+
+            if (highConfidence.length > 2 && lowConfidence.length > 2) {
+                const highConfWin = (highConfidence.filter(b => b.result === 'win').length / highConfidence.length) * 100;
+                const lowConfWin = (lowConfidence.filter(b => b.result === 'win').length / lowConfidence.length) * 100;
+
+                if (highConfWin > lowConfWin + 15) {
+                    insights.push({
+                        type: 'success',
+                        text: `✓ Confidence pays off: ${highConfWin.toFixed(0)}% win rate on high confidence vs ${lowConfWin.toFixed(0)}% on low confidence.`
+                    });
+                }
+            }
+
+            if (insights.length === 0) {
+                insights.push({
+                    type: 'info',
+                    text: '✓ No major patterns detected yet. Continue tracking for deeper insights.'
+                });
+            }
+
+            const html = insights.map(i => `<div class="insight ${i.type}"><span class="insight-text">${i.text}</span></div>`).join('');
+            document.getElementById('insightsList').innerHTML = html;
+        }
+
+        function updateExportStats() {
+            const settled = bets.filter(b => b.result !== 'pending');
+            document.getElementById('exportTotalBets').textContent = bets.length;
+            document.getElementById('exportTotalDeposits').textContent = deposits.length;
+            const dataPoints = (bets.length * 12) + (deposits.length * 3);
+            document.getElementById('exportDataPoints').textContent = dataPoints;
+        }
+
+        function exportCSV() {
+            const headers = ['Date', 'Bookmaker', 'Sport', 'Type', 'Odds', 'Stake', 'Potential Payout', 'Result', 'Mood', 'Confidence', 'Sleep', 'Reason'];
+            const sportsBets = bets.filter(b => b.category === 'sports');
+            const rows = sportsBets.map(b => [
+                new Date(b.date).toLocaleString('en-ZA', { hour12: false }),
+                b.bookmaker,
+                b.sport,
+                b.betType,
+                b.odds,
+                b.stake,
+                b.potentialPayout.toFixed(2),
+                b.result,
+                b.mood,
+                b.confidence,
+                b.sleep,
+                b.reason || 'N/A'
+            ]);
+
+            const csv = [headers, ...rows].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `betting-data-${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showAlert('CSV downloaded successfully!', 'success');
+        }
+
+        function exportDepositsCSV() {
+            const headers = ['Date', 'Amount'];
+            const rows = deposits.map(d => [
+                new Date(d.date).toLocaleString('en-ZA', { hour12: false }),
+                'R' + d.amount.toFixed(2)
+            ]);
+
+            const csv = [headers, ...rows].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `deposits-${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showAlert('CSV downloaded successfully!', 'success');
+        }
+
+        function exportJSON() {
+            const data = {
+                bets: bets,
+                deposits: deposits,
+                exportDate: new Date().toISOString()
+            };
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `betting-data-${new Date().toISOString().split('T')[0]}.json`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showAlert('JSON downloaded successfully!', 'success');
+        }
+
+        function openBackupModal() {
+            document.getElementById('backupModal').classList.add('active');
+        }
+
+        function closeBackupModal() {
+            document.getElementById('backupModal').classList.remove('active');
+        }
+
+        function performBackup() {
+            const email = document.getElementById('backupEmail').value;
+            const password = document.getElementById('backupPassword').value;
+            const code2FA = document.getElementById('backup2FA').value;
+
+            if (!email || !password || password.length < 8 || !code2FA || code2FA.length !== 6) {
+                showAlert('Please fill in all fields with valid values', 'error');
+                return;
+            }
+
+            const backupData = {
+                bets: bets,
+                deposits: deposits,
+                backupDate: new Date().toISOString()
+            };
+
+            // In production, this would encrypt and send to a server
+            // For now, we'll show a success message
+            localStorage.setItem('backup_' + Date.now(), JSON.stringify(backupData));
+            showAlert('Backup created successfully! (Local backup saved)', 'success');
+            closeBackupModal();
+            document.getElementById('backup2FA').value = '';
+            document.getElementById('backupPassword').value = '';
+            document.getElementById('backupEmail').value = '';
+        }
+
+        function openDepositImport() {
+            const csvInput = prompt('Paste CSV data (format: date,amount):');
+            if (!csvInput) return;
+
+            const lines = csvInput.trim().split('\n');
+            let imported = 0;
+
+            lines.forEach((line, idx) => {
+                if (idx === 0) return; // Skip header
+                const [dateStr, amountStr] = line.split(',');
+                if (dateStr && amountStr) {
+                    try {
+                        deposits.push({
+                            id: deposits.length > 0 ? Math.max(...deposits.map(d => d.id || 0)) + 1 : 1,
+                            date: new Date(dateStr.trim()),
+                            amount: parseFloat(amountStr.trim())
+                        });
+                        imported++;
+                    } catch (e) {
+                        console.log('Error parsing line:', line);
+                    }
+                }
+            });
+
+            if (imported > 0) {
+                saveDepositsToStorage();
+                showAlert(`Imported ${imported} deposits successfully!`, 'success');
+            } else {
+                showAlert('No valid deposits found to import', 'error');
+            }
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            const now = new Date();
+            document.getElementById('betDateTime').value = now.toISOString().slice(0, 16);
+            document.getElementById('luckyDateTime').value = now.toISOString().slice(0, 16);
+            updateDashboard();
+            updateMoodDisplay();
+            updateConfidenceDisplay();
+        });
+
+        // Auto-save functionality
+        setInterval(() => {
+            localStorage.setItem('bets', JSON.stringify(bets));
+            localStorage.setItem('deposits', JSON.stringify(deposits));
+        }, 60000); // Save every minute
+    </script>
+</body>
+
+</html>
